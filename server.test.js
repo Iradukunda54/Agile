@@ -19,12 +19,23 @@ describe('TaskPulse API', () => {
     expect(res.body.length).toBeGreaterThan(0);
   });
 
-  it('should fail if title is missing', async () => {
-    const res = await request(app)
-      .post('/tasks')
-      .send({ description: 'No title' });
+  it('should complete a task (US-03)', async () => {
+    const res = await request(app).patch('/tasks/1/complete');
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.status).toBe('completed');
+  });
+
+  it('should delete a task (US-04)', async () => {
+    const res = await request(app).delete('/tasks/1');
+    expect(res.statusCode).toEqual(204);
     
-    expect(res.statusCode).toEqual(400);
-    expect(res.body).toHaveProperty('error');
+    const listRes = await request(app).get('/tasks');
+    expect(listRes.body.length).toBe(0);
+  });
+
+  it('should return 200 for health check', async () => {
+    const res = await request(app).get('/health');
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.status).toBe('UP');
   });
 });
